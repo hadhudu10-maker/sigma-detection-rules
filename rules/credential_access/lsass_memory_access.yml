@@ -1,0 +1,43 @@
+title: Suspicious LSASS Memory Access
+id: e524b8ae-eb64-4dbf-a6bc-77c2b8d17ac6
+status: experimental
+description: |
+    Detects processes accessing LSASS (Local Security Authority Subsystem Service)
+    memory, which is a common technique used by credential dumping tools like
+    Mimikatz. LSASS holds plaintext passwords, Kerberos tickets, and NTLM hashes
+    in memory -- attackers target it to harvest credentials for lateral movement.
+references:
+    - https://attack.mitre.org/techniques/T1003/001/
+author: Hadi Marabe
+date: 2026-12-01
+tags:
+    - attack.credential_access
+    - attack.t1003
+    - attack.t1003.001
+logsource:
+    category: process_access
+    product: windows
+detection:
+    selection:
+        TargetImage|endswith: '\lsass.exe'
+        GrantedAccess|contains:
+            - '0x1010'   # PROCESS_QUERY_LIMITED_INFORMATION + PROCESS_VM_READ
+            - '0x1410'   # above + PROCESS_QUERY_INFORMATION
+            - '0x1F0FFF' # PROCESS_ALL_ACCESS
+            - '0x1FFFFF' # PROCESS_ALL_ACCESS (alternative)
+    filter_legitimate:
+        SourceImage|endswith:
+            - '\wmiprvse.exe'
+            - '\taskmgr.exe'
+            - '\procexp64.exe'
+            - '\procexp.exe'
+            - '\MsMpEng.exe'       # Windows Defender
+            - '\csrss.exe'
+            - '\lsm.exe'
+            - '\svchost.exe'
+    condition: selection and not filter_legitimate
+falsepositives:
+    - Legitimate security tools performing process inspection
+    - Endpoint protection software scanning LSASS
+    - System administration tools like Process Explorer
+level: high
