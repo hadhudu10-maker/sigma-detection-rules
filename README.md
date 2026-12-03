@@ -8,18 +8,27 @@ Sigma is an open, generic signature format for SIEM systems. Think of it as "Sno
 
 ## MITRE ATT&CK Coverage
 
-| Rule | Technique | ID | Tactic | Log Source |
-|------|-----------|-----|--------|------------|
-| LSASS Memory Access | OS Credential Dumping: LSASS Memory | T1003.001 | Credential Access | Sysmon (ProcessAccess) |
-| Credential Dumping via Registry | OS Credential Dumping | T1003 | Credential Access | Windows Security |
-| Suspicious PowerShell Execution | Command and Scripting Interpreter: PowerShell | T1059.001 | Execution | PowerShell ScriptBlock |
-| PsExec Lateral Movement | Remote Services: SMB/Windows Admin Shares | T1021.002 | Lateral Movement | Sysmon (PipeCreated) |
-| Scheduled Task Persistence | Scheduled Task/Job: Scheduled Task | T1053.005 | Persistence | Windows Security |
-| Registry Run Key Persistence | Boot or Logon Autostart: Registry Run Keys | T1547.001 | Persistence | Sysmon (RegistryEvent) |
-| Security Log Clearing | Indicator Removal: Clear Windows Event Logs | T1070.001 | Defense Evasion | Windows Security |
-| C2 Beaconing Detection | (Behavioral) | -- | Command and Control | Proxy/Firewall |
-| *TBD* | *Your choice* | -- | -- | -- |
-| *TBD* | *Your choice* | -- | -- | -- |
+| # | Rule | Technique | ID | Tactic | Log Source |
+|---|------|-----------|-----|--------|------------|
+| 1 | LSASS Memory Access | OS Credential Dumping: LSASS Memory | T1003.001 | Credential Access | Sysmon (ProcessAccess) |
+| 2 | Registry SAM Hive Export | OS Credential Dumping: Security Account Manager | T1003.002 | Credential Access | Sysmon (ProcessCreation) |
+| 3 | Suspicious PowerShell Execution | Command and Scripting Interpreter: PowerShell | T1059.001 | Execution | Sysmon (ProcessCreation) |
+| 4 | PsExec Lateral Movement | Remote Services: SMB/Windows Admin Shares | T1021.002 | Lateral Movement | Sysmon (PipeCreated) |
+| 5 | Scheduled Task Persistence | Scheduled Task/Job: Scheduled Task | T1053.005 | Persistence | Sysmon (ProcessCreation) |
+| 6 | Registry Run Key Persistence | Boot or Logon Autostart: Registry Run Keys | T1547.001 | Persistence | Sysmon (RegistryEvent) |
+| 7 | Security Log Clearing | Indicator Removal: Clear Windows Event Logs | T1070.001 | Defense Evasion | Sysmon (ProcessCreation) |
+| 8 | Suspicious Outbound Connections | Application Layer Protocol: Web Protocols | T1071.001 | Command and Control | Sysmon (NetworkConnection) |
+| 9 | Windows Defender Tampering | Impair Defenses: Disable or Modify Tools | T1562.001 | Defense Evasion | Sysmon (ProcessCreation) |
+| 10 | DLL Side-Loading from Unusual Dir | Hijack Execution Flow: DLL Side-Loading | T1574.002 | Defense Evasion / Privilege Escalation | Sysmon (ProcessCreation) |
+
+### Tactics Covered (6 of 14 ATT&CK Tactics)
+
+```
+Credential Access --> Execution --> Lateral Movement --> Persistence --> Defense Evasion --> Command & Control
+     T1003               T1059.001      T1021.002         T1053.005       T1070.001          T1071.001
+     T1003.002                                            T1547.001       T1562.001
+                                                                          T1574.002
+```
 
 ## Repository Structure
 
