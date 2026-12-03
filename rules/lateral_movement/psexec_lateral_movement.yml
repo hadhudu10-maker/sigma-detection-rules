@@ -1,0 +1,40 @@
+title: PsExec Lateral Movement via Named Pipes
+id: 57374cdc-3e1c-45b4-b6c9-35e35b13018e
+status: experimental
+description: |
+    Detects PsExec-style lateral movement by monitoring for the creation of
+    named pipes associated with PsExec and similar remote execution tools.
+    PsExec works by copying a service binary to the remote host over SMB,
+    installing it as a service, and communicating through a named pipe.
+    Detecting the pipe creation catches PsExec even when the binary is
+    renamed, because the pipe naming pattern is hardcoded in the tool.
+references:
+    - https://attack.mitre.org/techniques/T1021/002/
+    - https://learn.microsoft.com/en-us/sysinternals/downloads/psexec
+author: Hadi Marabe
+date: 2026-12-03
+tags:
+    - attack.lateral_movement
+    - attack.t1021.002
+logsource:
+    category: pipe_created
+    product: windows
+detection:
+    selection_psexec_pipes:
+        PipeName:
+            - '\PSEXESVC'
+            - '\PSEXESVC-*'
+    selection_remcom:
+        PipeName:
+            - '\RemCom_communicaton'
+            - '\RemCom_stdin*'
+            - '\RemCom_stdout*'
+            - '\RemCom_stderr*'
+    selection_csexec:
+        PipeName|startswith: '\csexecsvc'
+    condition: selection_psexec_pipes or selection_remcom or selection_csexec
+falsepositives:
+    - Legitimate system administration using PsExec for remote management
+    - Software deployment tools that use PsExec internally
+    - SCCM or Intune remote remediation scripts
+level: high
