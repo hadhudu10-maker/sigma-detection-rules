@@ -1,0 +1,60 @@
+title: Registry Run Key Persistence Modification
+id: c246003c-31aa-4487-95ab-78af4463ad2f
+status: experimental
+description: |
+    Detects modification of registry Run and RunOnce keys, which Windows
+    executes automatically at user logon or system startup. This is one of
+    the oldest and most common persistence mechanisms. Unlike process creation
+    monitoring, Sysmon RegistryEvent catches modifications regardless of the
+    tool used -- whether reg.exe, PowerShell, .NET, or direct API calls.
+    The rule focuses on values pointing to suspicious locations rather than
+    alerting on every Run key change, since legitimate software uses these
+    keys extensively.
+references:
+    - https://attack.mitre.org/techniques/T1547/001/
+author: Hadi Marabe
+date: 2026-12-03
+tags:
+    - attack.persistence
+    - attack.t1547.001
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_run_keys:
+        TargetObject|contains:
+            - '\CurrentVersion\Run\'
+            - '\CurrentVersion\RunOnce\'
+            - '\CurrentVersion\RunServices\'
+            - '\CurrentVersion\RunServicesOnce\'
+            - '\CurrentVersion\Explorer\User Shell Folders'
+            - '\CurrentVersion\Explorer\Shell Folders'
+    selection_suspicious_values:
+        Details|contains:
+            - '\Users\Public'
+            - '\Temp\'
+            - '\AppData\Local\Temp'
+            - '\Downloads\'
+            - '%APPDATA%'
+            - '%TEMP%'
+            - '%PUBLIC%'
+            - 'powershell'
+            - 'cmd.exe /c'
+            - 'mshta'
+            - 'wscript'
+            - 'cscript'
+            - 'rundll32'
+            - 'regsvr32'
+    filter_legitimate:
+        Image|endswith:
+            - '\msiexec.exe'
+            - '\MsMpEng.exe'
+            - '\TiWorker.exe'
+            - '\OneDriveSetup.exe'
+            - '\GoogleUpdate.exe'
+    condition: selection_run_keys and selection_suspicious_values and not filter_legitimate
+falsepositives:
+    - Legitimate software installers adding autostart entries
+    - Browser updates registering run keys
+    - Enterprise software agents (antivirus, monitoring) adding persistence
+level: medium
