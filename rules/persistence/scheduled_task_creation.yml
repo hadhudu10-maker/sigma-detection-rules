@@ -1,0 +1,56 @@
+title: Suspicious Scheduled Task Creation
+id: 602fb1b3-4015-4935-abbe-82f8cbb2c0c0
+status: experimental
+description: |
+    Detects creation of scheduled tasks via schtasks.exe with characteristics
+    commonly seen in attacker persistence: tasks running executables from
+    user-writable directories, tasks configured to run as SYSTEM, and tasks
+    created with names mimicking legitimate Windows services. Scheduled tasks
+    let attackers survive reboots and maintain access even if their initial
+    foothold process is killed.
+references:
+    - https://attack.mitre.org/techniques/T1053/005/
+author: Hadi Marabe
+date: 2026-12-03
+tags:
+    - attack.persistence
+    - attack.t1053.005
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_base:
+        Image|endswith: '\schtasks.exe'
+        CommandLine|contains: '/create'
+    selection_suspicious_paths:
+        CommandLine|contains:
+            - '\Users\Public'
+            - '\Temp\'
+            - '\AppData\Local\Temp'
+            - '\Downloads\'
+            - '\ProgramData\'
+            - '%APPDATA%'
+            - '%TEMP%'
+            - '%PUBLIC%'
+    selection_system_privilege:
+        CommandLine|contains:
+            - '/ru SYSTEM'
+            - '/ru "SYSTEM"'
+            - '/ru NT AUTHORITY\SYSTEM'
+    selection_suspicious_trigger:
+        CommandLine|contains:
+            - '/sc onlogon'
+            - '/sc onstart'
+            - '/sc onidle'
+    filter_known_installers:
+        ParentImage|endswith:
+            - '\msiexec.exe'
+            - '\setup.exe'
+            - '\MsMpEng.exe'
+            - '\TiWorker.exe'
+    condition: selection_base and (selection_suspicious_paths or selection_system_privilege or selection_suspicious_trigger) and not filter_known_installers
+falsepositives:
+    - Software installation scripts that create scheduled tasks
+    - IT automation tools deploying maintenance tasks
+    - Group Policy deploying scheduled tasks to endpoints
+level: medium
