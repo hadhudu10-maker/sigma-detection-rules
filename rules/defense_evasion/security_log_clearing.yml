@@ -1,0 +1,52 @@
+title: Windows Security Event Log Clearing
+id: 2240057f-ee7e-4b51-a49c-8e0c13415dce
+status: experimental
+description: |
+    Detects attempts to clear Windows event logs using wevtutil.exe,
+    PowerShell Clear-EventLog, or the legacy event log service. Attackers
+    clear logs to destroy forensic evidence of their activity. Unlike log
+    rotation (which is a configured policy), manually clearing the Security
+    log is almost never legitimate and should be treated as a high-severity
+    indicator of compromise or insider threat.
+references:
+    - https://attack.mitre.org/techniques/T1070/001/
+author: Hadi Marabe
+date: 2026-12-03
+tags:
+    - attack.defense_evasion
+    - attack.t1070.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_wevtutil:
+        Image|endswith: '\wevtutil.exe'
+        CommandLine|contains:
+            - 'cl '
+            - 'clear-log'
+    selection_wevtutil_logs:
+        CommandLine|contains:
+            - 'Security'
+            - 'System'
+            - 'Application'
+            - 'Microsoft-Windows-Sysmon'
+            - 'Windows PowerShell'
+    selection_powershell_clear:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        CommandLine|contains:
+            - 'Clear-EventLog'
+            - 'Remove-EventLog'
+            - 'Limit-EventLog'
+            - '[System.Diagnostics.Eventing.Reader.EventLogSession]::GlobalSession.ClearLog'
+    selection_fsutil:
+        Image|endswith: '\fsutil.exe'
+        CommandLine|contains|all:
+            - 'usn'
+            - 'deletejournal'
+    condition: (selection_wevtutil and selection_wevtutil_logs) or selection_powershell_clear or selection_fsutil
+falsepositives:
+    - Legitimate log maintenance by system administrators (rare for Security log)
+    - Automated log rotation scripts (should use log policies, not wevtutil)
+level: high
