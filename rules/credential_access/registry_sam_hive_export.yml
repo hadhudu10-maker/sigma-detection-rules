@@ -31,9 +31,6 @@ detection:
             - 'hklm\sam'
             - 'hklm\security'
             - 'hklm\system'
-            - 'HKLM\SAM'
-            - 'HKLM\SECURITY'
-            - 'HKLM\SYSTEM'
     condition: selection_tool and selection_hive
 falsepositives:
     - Legitimate system backup software exporting registry hives

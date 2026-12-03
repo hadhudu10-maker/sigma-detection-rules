@@ -4,7 +4,7 @@ Generated with sigma-cli v3.1.0 (online pypi.org: 4.1.0)
 
 ## Suspicious Outbound Connection Indicators (C2 Beaconing)
 ```lucene
-EventID:3 AND ((((Image:(*\\rundll32.exe OR *\\regsvr32.exe OR *\\mshta.exe OR *\\certutil.exe OR *\\msbuild.exe OR *\\installutil.exe OR *\\regasm.exe OR *\\regsvcs.exe)) AND Initiated:true) OR ((DestinationPort:(4444 OR 5555 OR 8443 OR 8080 OR 1337 OR 6666 OR 9090 OR 3389)) AND Initiated:true) OR ((Image:(*\\powershell.exe OR *\\pwsh.exe)) AND Initiated:true AND DestinationIsIpv6:false)) AND (NOT (DestinationIp:(10.* OR 172.16.* OR 172.17.* OR 172.18.* OR 172.19.* OR 172.20.* OR 172.21.* OR 172.22.* OR 172.23.* OR 172.24.* OR 172.25.* OR 172.26.* OR 172.27.* OR 172.28.* OR 172.29.* OR 172.30.* OR 172.31.* OR 192.168.* OR 127.*))) AND (NOT ((DestinationPort:(80 OR 443)) AND (DestinationHostname:(*.microsoft.com OR *.windowsupdate.com OR *.office.com OR *.live.com)))))
+EventID:3 AND ((((Image:(*\\rundll32.exe OR *\\regsvr32.exe OR *\\mshta.exe OR *\\certutil.exe OR *\\msbuild.exe OR *\\installutil.exe OR *\\regasm.exe OR *\\regsvcs.exe)) AND Initiated:true) AND (NOT (DestinationIp:(10.* OR 172.16.* OR 172.17.* OR 172.18.* OR 172.19.* OR 172.20.* OR 172.21.* OR 172.22.* OR 172.23.* OR 172.24.* OR 172.25.* OR 172.26.* OR 172.27.* OR 172.28.* OR 172.29.* OR 172.30.* OR 172.31.* OR 192.168.* OR 127.*)))) OR (((DestinationPort:(4444 OR 5555 OR 8443 OR 8080 OR 1337 OR 6666 OR 9090 OR 3389)) AND Initiated:true) AND (NOT (DestinationIp:(10.* OR 172.16.* OR 172.17.* OR 172.18.* OR 172.19.* OR 172.20.* OR 172.21.* OR 172.22.* OR 172.23.* OR 172.24.* OR 172.25.* OR 172.26.* OR 172.27.* OR 172.28.* OR 172.29.* OR 172.30.* OR 172.31.* OR 192.168.* OR 127.*)))) OR (((Image:(*\\powershell.exe OR *\\pwsh.exe)) AND Initiated:true AND DestinationIsIpv6:false) AND (NOT (DestinationIp:(10.* OR 172.16.* OR 172.17.* OR 172.18.* OR 172.19.* OR 172.20.* OR 172.21.* OR 172.22.* OR 172.23.* OR 172.24.* OR 172.25.* OR 172.26.* OR 172.27.* OR 172.28.* OR 172.29.* OR 172.30.* OR 172.31.* OR 192.168.* OR 127.*))) AND (NOT ((DestinationPort:(80 OR 443)) AND (DestinationHostname:(*.microsoft.com OR *.windowsupdate.com OR *.office.com OR *.live.com))))))
 ```
 
 ## Suspicious LSASS Memory Access
@@ -14,7 +14,7 @@ EventID:10 AND ((TargetImage:*\\lsass.exe AND (GrantedAccess:(*0x1010* OR *0x141
 
 ## Registry SAM/SECURITY/SYSTEM Hive Export
 ```lucene
-EventID:1 AND ((Image:*\\reg.exe AND (CommandLine:(*save* OR *export*))) AND (CommandLine:(*hklm\\sam* OR *hklm\\security* OR *hklm\\system* OR *HKLM\\SAM* OR *HKLM\\SECURITY* OR *HKLM\\SYSTEM*)))
+EventID:1 AND ((Image:*\\reg.exe AND (CommandLine:(*save* OR *export*))) AND (CommandLine:(*hklm\\sam* OR *hklm\\security* OR *hklm\\system*)))
 ```
 
 ## Windows Defender Tampering via Command Line

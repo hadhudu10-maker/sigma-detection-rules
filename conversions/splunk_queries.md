@@ -4,7 +4,7 @@ Generated with sigma-cli v3.1.0 (online pypi.org: 4.1.0)
 
 ## Suspicious Outbound Connection Indicators (C2 Beaconing)
 ```spl
-EventID=3 (Image IN ("*\\rundll32.exe", "*\\regsvr32.exe", "*\\mshta.exe", "*\\certutil.exe", "*\\msbuild.exe", "*\\installutil.exe", "*\\regasm.exe", "*\\regsvcs.exe") Initiated="true") OR (DestinationPort IN (4444, 5555, 8443, 8080, 1337, 6666, 9090, 3389) Initiated="true") OR (Image IN ("*\\powershell.exe", "*\\pwsh.exe") Initiated="true" DestinationIsIpv6="false") NOT (DestinationIp IN ("10.*", "172.16.*", "172.17.*", "172.18.*", "172.19.*", "172.20.*", "172.21.*", "172.22.*", "172.23.*", "172.24.*", "172.25.*", "172.26.*", "172.27.*", "172.28.*", "172.29.*", "172.30.*", "172.31.*", "192.168.*", "127.*")) NOT (DestinationPort IN (80, 443) DestinationHostname IN ("*.microsoft.com", "*.windowsupdate.com", "*.office.com", "*.live.com"))
+EventID=3 (Image IN ("*\\rundll32.exe", "*\\regsvr32.exe", "*\\mshta.exe", "*\\certutil.exe", "*\\msbuild.exe", "*\\installutil.exe", "*\\regasm.exe", "*\\regsvcs.exe") Initiated="true" NOT (DestinationIp IN ("10.*", "172.16.*", "172.17.*", "172.18.*", "172.19.*", "172.20.*", "172.21.*", "172.22.*", "172.23.*", "172.24.*", "172.25.*", "172.26.*", "172.27.*", "172.28.*", "172.29.*", "172.30.*", "172.31.*", "192.168.*", "127.*"))) OR (DestinationPort IN (4444, 5555, 8443, 8080, 1337, 6666, 9090, 3389) Initiated="true" NOT (DestinationIp IN ("10.*", "172.16.*", "172.17.*", "172.18.*", "172.19.*", "172.20.*", "172.21.*", "172.22.*", "172.23.*", "172.24.*", "172.25.*", "172.26.*", "172.27.*", "172.28.*", "172.29.*", "172.30.*", "172.31.*", "192.168.*", "127.*"))) OR (Image IN ("*\\powershell.exe", "*\\pwsh.exe") Initiated="true" DestinationIsIpv6="false" NOT (DestinationIp IN ("10.*", "172.16.*", "172.17.*", "172.18.*", "172.19.*", "172.20.*", "172.21.*", "172.22.*", "172.23.*", "172.24.*", "172.25.*", "172.26.*", "172.27.*", "172.28.*", "172.29.*", "172.30.*", "172.31.*", "192.168.*", "127.*")) NOT (DestinationPort IN (80, 443) DestinationHostname IN ("*.microsoft.com", "*.windowsupdate.com", "*.office.com", "*.live.com")))
 ```
 
 ## Suspicious LSASS Memory Access
@@ -14,7 +14,7 @@ EventID=10 TargetImage="*\\lsass.exe" GrantedAccess IN ("*0x1010*", "*0x1410*", 
 
 ## Registry SAM/SECURITY/SYSTEM Hive Export
 ```spl
-EventID=1 Image="*\\reg.exe" CommandLine IN ("*save*", "*export*") CommandLine IN ("*hklm\\sam*", "*hklm\\security*", "*hklm\\system*", "*HKLM\\SAM*", "*HKLM\\SECURITY*", "*HKLM\\SYSTEM*")
+EventID=1 Image="*\\reg.exe" CommandLine IN ("*save*", "*export*") CommandLine IN ("*hklm\\sam*", "*hklm\\security*", "*hklm\\system*")
 ```
 
 ## Windows Defender Tampering via Command Line

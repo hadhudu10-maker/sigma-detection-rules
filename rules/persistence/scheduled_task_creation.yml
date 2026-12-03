@@ -1,5 +1,5 @@
 title: Suspicious Scheduled Task Creation
-id: 602fb1b3-4015-4935-abbe-82f8cbb2c0c0
+id: 602fb1b3-4015-4935-abbe-82f8cbb2c0c6
 status: experimental
 description: |
     Detects creation of scheduled tasks via schtasks.exe with characteristics

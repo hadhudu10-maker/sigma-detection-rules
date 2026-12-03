@@ -1,10 +1,8 @@
 # Custom Sigma Detection Rules
 
-A collection of custom [Sigma](https://github.com/SigmaHQ/sigma) detection rules mapped to the MITRE ATT&CK framework. Each rule is vendor-neutral and can be converted to Splunk, Elastic, Microsoft Sentinel, and other SIEM query formats.
+[![Validate Sigma Rules](https://github.com/hadhudu10-maker/sigma-detection-rules/actions/workflows/validate.yml/badge.svg)](https://github.com/hadhudu10-maker/sigma-detection-rules/actions/workflows/validate.yml)
 
-## What is Sigma?
-
-Sigma is an open, generic signature format for SIEM systems. Think of it as "Snort rules for logs" -- you write detection logic once in YAML, and tools like `sigma-cli` convert it to your SIEM's native query language.
+10 custom [Sigma](https://github.com/SigmaHQ/sigma) detection rules targeting common attacker techniques across the MITRE ATT&CK kill chain. Each rule includes detection logic, false positive documentation, and pre-generated conversions to Splunk SPL and Elasticsearch Lucene.
 
 ## MITRE ATT&CK Coverage
 
@@ -34,39 +32,48 @@ Credential Access --> Execution --> Lateral Movement --> Persistence --> Defense
 
 ```
 sigma-detection-rules/
+├── .github/workflows/     # CI: validates rules and tests SIEM conversion on every push
 ├── rules/
-│   ├── credential_access/    # T1003, T1003.001
-│   ├── execution/            # T1059.001
-│   ├── lateral_movement/     # T1021.002
-│   ├── persistence/          # T1053.005, T1547.001
-│   ├── defense_evasion/      # T1070.001
-│   └── command_and_control/  # C2 beaconing
-├── conversions/              # Rules converted to Splunk/Elastic format
-├── tests/                    # Validation scripts
+│   ├── credential_access/ # T1003.001, T1003.002
+│   ├── execution/         # T1059.001
+│   ├── lateral_movement/  # T1021.002
+│   ├── persistence/       # T1053.005, T1547.001
+│   ├── defense_evasion/   # T1070.001, T1562.001, T1574.002
+│   └── command_and_control/ # T1071.001
+├── conversions/           # Pre-generated Splunk SPL and Elasticsearch Lucene queries
+├── tests/
+│   ├── validate_rules.sh  # Local validation script
+│   └── test_samples.yml   # Sample events (should-trigger / should-not-trigger)
+├── LICENSE
 └── README.md
 ```
 
-## Tools Used
+## Usage
 
-- [sigma-cli](https://github.com/SigmaHQ/sigma-cli) -- Rule validation and SIEM conversion
-- [pySigma](https://github.com/SigmaHQ/pySigma) -- Python SDK for Sigma rule processing
-
-## How to Use
-
-### Validate rules
 ```bash
+# Install dependencies
+pip install sigma-cli pySigma-backend-splunk pySigma-backend-elasticsearch pySigma-pipeline-sysmon pySigma-pipeline-windows
+
+# Validate all rules
 sigma check rules/
+
+# Convert a rule to Splunk SPL
+sigma convert -t splunk -p sysmon rules/credential_access/lsass_memory_access.yml
+
+# Convert a rule to Elasticsearch Lucene
+sigma convert -t lucene -p sysmon rules/credential_access/lsass_memory_access.yml
+
+# Run local validation script
+./tests/validate_rules.sh
 ```
 
-### Convert a rule to Splunk
-```bash
-sigma convert -t splunk rules/credential_access/lsass_memory_access.yml
-```
+Pre-generated conversions for all rules are available in [`conversions/`](conversions/).
 
-### Convert a rule to Elastic
-```bash
-sigma convert -t elasticsearch rules/credential_access/lsass_memory_access.yml
-```
+## Design Decisions
+
+- **Sysmon-first log sources**: Rules target Sysmon event categories (ProcessCreation, ProcessAccess, PipeCreated, RegistryEvent, NetworkConnection) for the richest telemetry. Most can be adapted to native Windows Security events with minor field changes.
+- **Layered detection logic**: Rules use multi-selection conditions (base indicator + suspicious context + filter) to balance detection coverage against false positive rates in production environments.
+- **False positive documentation**: Every rule includes documented false positive scenarios, reflecting how these rules would be tuned in a real SOC deployment.
 
 ## Author
 
@@ -77,3 +84,4 @@ sigma convert -t elasticsearch rules/credential_access/lsass_memory_access.yml
 - [SigmaHQ Official Repository](https://github.com/SigmaHQ/sigma)
 - [MITRE ATT&CK Framework](https://attack.mitre.org/)
 - [Sigma Specification](https://sigmahq.io/docs/basics/rules.html)
+- [Sysmon Configuration Reference](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)

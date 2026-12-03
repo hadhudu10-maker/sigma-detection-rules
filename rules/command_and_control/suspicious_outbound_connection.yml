@@ -80,7 +80,10 @@ detection:
             - '.windowsupdate.com'
             - '.office.com'
             - '.live.com'
-    condition: (selection_suspicious_process or selection_uncommon_ports or selection_powershell_network) and not filter_internal and not filter_powershell_known
+    condition: >
+        (selection_suspicious_process and not filter_internal)
+        or (selection_uncommon_ports and not filter_internal)
+        or (selection_powershell_network and not filter_internal and not filter_powershell_known)
 falsepositives:
     - Legitimate administration tools using non-standard ports
     - Developer tools making outbound connections during builds
