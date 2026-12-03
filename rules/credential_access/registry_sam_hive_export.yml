@@ -1,0 +1,42 @@
+title: Registry SAM/SECURITY/SYSTEM Hive Export
+id: 9dd07d6b-a464-4920-bb81-866470c057e7
+status: experimental
+description: |
+    Detects the use of reg.exe to export the SAM, SECURITY, or SYSTEM registry
+    hives. These hives contain local user password hashes (SAM), cached domain
+    credentials and LSA secrets (SECURITY), and the decryption boot key (SYSTEM).
+    Attackers export these hives to disk and crack credentials offline using tools
+    like secretsdump.py or samdump2. This is a high-confidence indicator of
+    credential theft when performed outside of legitimate backup operations.
+references:
+    - https://attack.mitre.org/techniques/T1003/
+    - https://attack.mitre.org/techniques/T1003/002/
+author: Hadi Marabe
+date: 2026-12-03
+tags:
+    - attack.credential_access
+    - attack.t1003
+    - attack.t1003.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_tool:
+        Image|endswith: '\reg.exe'
+        CommandLine|contains:
+            - 'save'
+            - 'export'
+    selection_hive:
+        CommandLine|contains:
+            - 'hklm\sam'
+            - 'hklm\security'
+            - 'hklm\system'
+            - 'HKLM\SAM'
+            - 'HKLM\SECURITY'
+            - 'HKLM\SYSTEM'
+    condition: selection_tool and selection_hive
+falsepositives:
+    - Legitimate system backup software exporting registry hives
+    - System administrators performing authorized registry backups
+    - Disaster recovery procedures
+level: high
