@@ -1,0 +1,88 @@
+title: Suspicious Outbound Connection Indicators (C2 Beaconing)
+id: 3fcee22d-ce61-42fb-8973-7f6a22e43585
+status: experimental
+description: |
+    Detects outbound network connections with characteristics associated with
+    command and control (C2) beaconing. C2 implants periodically connect to
+    attacker infrastructure to receive commands and exfiltrate data. This rule
+    targets high-confidence indicators: connections from known LOLBins to
+    external hosts, use of uncommon ports for HTTP/HTTPS traffic, and
+    connections initiated by processes that should not make network calls.
+    Statistical beaconing analysis (interval detection) requires SIEM
+    correlation and is beyond the scope of a single Sigma rule.
+references:
+    - https://attack.mitre.org/tactics/TA0011/
+    - https://attack.mitre.org/techniques/T1071/001/
+author: Hadi Marabe
+date: 2026-12-03
+tags:
+    - attack.command_and_control
+    - attack.t1071.001
+logsource:
+    category: network_connection
+    product: windows
+detection:
+    selection_suspicious_process:
+        Image|endswith:
+            - '\rundll32.exe'
+            - '\regsvr32.exe'
+            - '\mshta.exe'
+            - '\certutil.exe'
+            - '\msbuild.exe'
+            - '\installutil.exe'
+            - '\regasm.exe'
+            - '\regsvcs.exe'
+        Initiated: 'true'
+    selection_uncommon_ports:
+        DestinationPort:
+            - 4444    # Metasploit default
+            - 5555    # Common RAT port
+            - 8443    # Alt HTTPS
+            - 8080    # Alt HTTP
+            - 1337    # Common backdoor
+            - 6666    # Common backdoor
+            - 9090    # Alt HTTP
+            - 3389    # RDP (suspicious if outbound)
+        Initiated: 'true'
+    selection_powershell_network:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        Initiated: 'true'
+        DestinationIsIpv6: 'false'
+    filter_internal:
+        DestinationIp|startswith:
+            - '10.'
+            - '172.16.'
+            - '172.17.'
+            - '172.18.'
+            - '172.19.'
+            - '172.20.'
+            - '172.21.'
+            - '172.22.'
+            - '172.23.'
+            - '172.24.'
+            - '172.25.'
+            - '172.26.'
+            - '172.27.'
+            - '172.28.'
+            - '172.29.'
+            - '172.30.'
+            - '172.31.'
+            - '192.168.'
+            - '127.'
+    filter_powershell_known:
+        DestinationPort:
+            - 80
+            - 443
+        DestinationHostname|endswith:
+            - '.microsoft.com'
+            - '.windowsupdate.com'
+            - '.office.com'
+            - '.live.com'
+    condition: (selection_suspicious_process or selection_uncommon_ports or selection_powershell_network) and not filter_internal and not filter_powershell_known
+falsepositives:
+    - Legitimate administration tools using non-standard ports
+    - Developer tools making outbound connections during builds
+    - PowerShell scripts accessing external APIs for automation
+level: medium
