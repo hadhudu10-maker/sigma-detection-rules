@@ -1,0 +1,56 @@
+title: Potential DLL Side-Loading from Unusual Directory
+id: 110234c9-9412-46a7-8935-8b3fc4dffa95
+status: experimental
+description: |
+    Detects execution of legitimate, signed Windows binaries from unusual
+    directories, which is a hallmark of DLL side-loading attacks. Attackers
+    copy a legitimate executable (like a signed Microsoft binary) to a
+    user-writable directory alongside a malicious DLL with a name the
+    executable expects to load. When run, the legitimate binary loads the
+    attacker's DLL, executing malicious code under the cover of a trusted
+    process. This technique bypasses application whitelisting and makes
+    detection harder because the parent process appears legitimate.
+references:
+    - https://attack.mitre.org/techniques/T1574/002/
+author: Hadi Marabe
+date: 2026-12-03
+tags:
+    - attack.persistence
+    - attack.privilege_escalation
+    - attack.defense_evasion
+    - attack.t1574.002
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_legit_binaries:
+        Image|endswith:
+            - '\rundll32.exe'
+            - '\msdeploy.exe'
+            - '\consent.exe'
+            - '\winword.exe'
+            - '\excel.exe'
+            - '\msdt.exe'
+            - '\presentationhost.exe'
+            - '\control.exe'
+            - '\explorer.exe'
+    selection_unusual_directories:
+        Image|contains:
+            - '\Users\Public'
+            - '\Temp\'
+            - '\AppData\Local\Temp'
+            - '\Downloads\'
+            - '\Desktop\'
+            - '\ProgramData\'
+            - '\Recycle'
+    filter_legitimate_paths:
+        Image|startswith:
+            - 'C:\Windows\'
+            - 'C:\Program Files\'
+            - 'C:\Program Files (x86)\'
+    condition: selection_legit_binaries and selection_unusual_directories and not filter_legitimate_paths
+falsepositives:
+    - Portable applications running from user directories
+    - Software installers extracting and running from temp directories
+    - Developers testing applications from non-standard locations
+level: high

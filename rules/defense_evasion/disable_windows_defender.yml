@@ -1,0 +1,68 @@
+title: Windows Defender Tampering via Command Line
+id: 1b8f0b92-6d0e-4e15-add2-9dfe39c6845c
+status: experimental
+description: |
+    Detects attempts to disable or weaken Windows Defender through command-line
+    tools, PowerShell, or registry modification. Attackers routinely disable
+    endpoint protection as an early post-compromise step before deploying
+    tools that would otherwise be detected (Mimikatz, Cobalt Strike, etc.).
+    This technique (Impair Defenses: Disable or Modify Tools) is one of the
+    most frequently observed in real-world intrusions across all attacker
+    sophistication levels.
+references:
+    - https://attack.mitre.org/techniques/T1562/001/
+author: Hadi Marabe
+date: 2026-12-03
+tags:
+    - attack.defense_evasion
+    - attack.t1562.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_set_mppreference:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        CommandLine|contains:
+            - 'Set-MpPreference'
+            - 'Add-MpPreference'
+    selection_disable_flags:
+        CommandLine|contains:
+            - 'DisableRealtimeMonitoring $true'
+            - 'DisableRealtimeMonitoring 1'
+            - 'DisableBehaviorMonitoring $true'
+            - 'DisableBlockAtFirstSeen $true'
+            - 'DisableIOAVProtection $true'
+            - 'DisableScriptScanning $true'
+            - 'DisableIntrusionPreventionSystem $true'
+    selection_exclusion:
+        CommandLine|contains|all:
+            - 'Set-MpPreference'
+            - '-ExclusionPath'
+    selection_service_tool:
+        Image|endswith:
+            - '\sc.exe'
+            - '\net.exe'
+            - '\net1.exe'
+    selection_service_name:
+        CommandLine|contains:
+            - 'WinDefend'
+            - 'WdNisSvc'
+            - 'SecurityHealthService'
+    selection_service_action:
+        CommandLine|contains:
+            - 'stop'
+            - 'delete'
+            - 'disabled'
+    selection_registry_tamper:
+        Image|endswith: '\reg.exe'
+        CommandLine|contains|all:
+            - 'Windows Defender'
+            - 'DisableAntiSpyware'
+    condition: (selection_set_mppreference and selection_disable_flags) or selection_exclusion or (selection_service_tool and selection_service_name and selection_service_action) or selection_registry_tamper
+falsepositives:
+    - IT administrators temporarily disabling Defender for software deployment
+    - Security tools that manage Defender exclusions programmatically
+    - Testing environments where Defender interferes with development
+level: high
