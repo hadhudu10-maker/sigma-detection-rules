@@ -1,0 +1,44 @@
+name: Validate Sigma Rules
+
+on:
+  push:
+    branches: [main]
+    paths: ['rules/**']
+  pull_request:
+    branches: [main]
+    paths: ['rules/**']
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install sigma-cli
+        run: pip install sigma-cli pySigma-backend-splunk pySigma-backend-elasticsearch pySigma-pipeline-sysmon pySigma-pipeline-windows
+
+      - name: Validate all rules
+        run: |
+          echo "Checking rule syntax and conditions..."
+          sigma check rules/
+
+      - name: Test Splunk conversion
+        run: |
+          echo "Converting all rules to Splunk SPL..."
+          for rule in rules/*/*.yml; do
+            echo "Converting: $rule"
+            sigma convert -t splunk -p sysmon "$rule"
+          done
+
+      - name: Test Elasticsearch conversion
+        run: |
+          echo "Converting all rules to Elasticsearch Lucene..."
+          for rule in rules/*/*.yml; do
+            echo "Converting: $rule"
+            sigma convert -t lucene -p sysmon "$rule"
+          done
