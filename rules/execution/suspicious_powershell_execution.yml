@@ -1,0 +1,64 @@
+title: Suspicious PowerShell Execution Patterns
+id: eccd91f2-52ed-4bcd-8b04-378e45970c50
+status: experimental
+description: |
+    Detects PowerShell execution with indicators commonly associated with
+    malicious activity: encoded commands, execution policy bypass, hidden
+    windows, download cradles, and in-memory code execution. PowerShell is
+    the most abused living-off-the-land binary (LOLBin) because it ships
+    with every Windows system and can execute code entirely in memory.
+references:
+    - https://attack.mitre.org/techniques/T1059/001/
+    - https://attack.mitre.org/techniques/T1027/010/
+author: Hadi Marabe
+date: 2026-12-03
+tags:
+    - attack.execution
+    - attack.t1059.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_process:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_encoded:
+        CommandLine|contains:
+            - '-enc'
+            - '-EncodedCommand'
+            - '-ec '
+    selection_bypass:
+        CommandLine|contains|all:
+            - '-ExecutionPolicy'
+            - 'Bypass'
+    selection_hidden:
+        CommandLine|contains|all:
+            - '-NoProfile'
+            - '-NonInteractive'
+            - '-WindowStyle'
+            - 'Hidden'
+    selection_download_cradle:
+        CommandLine|contains:
+            - 'Net.WebClient'
+            - 'DownloadString'
+            - 'DownloadFile'
+            - 'Invoke-WebRequest'
+            - 'iwr '
+            - 'wget '
+            - 'curl '
+            - 'Start-BitsTransfer'
+    selection_invoke:
+        CommandLine|contains:
+            - 'Invoke-Expression'
+            - 'IEX('
+            - 'IEX ('
+            - "iex '"
+            - 'iex "'
+    condition: selection_process and (selection_encoded or selection_bypass or selection_hidden or selection_download_cradle or selection_invoke)
+falsepositives:
+    - System administrators running legitimate encoded scripts for deployment
+    - Configuration management tools (SCCM, Intune) using encoded commands
+    - Software installers that invoke PowerShell with bypass flags
+    - IT automation scripts using Invoke-WebRequest for internal downloads
+level: medium
